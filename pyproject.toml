@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "py-dactyl"
+dynamic = ["version"]
+description = "An easy to use Python wrapper for the Pterodactyl Panel API."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.8"
+authors = [
+    { name = "Ryan Kubiak", email = "iamkubi@gmail.com" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "aiohttp",
+    "requests>=2.21.0",
+    "websocket-client",
+]
+
+[project.urls]
+Homepage = "https://github.com/iamkubi/pydactyl"
+Documentation = "https://pydactyl.readthedocs.io/"
+Source = "https://github.com/iamkubi/pydactyl"
+
+[tool.setuptools.packages.find]
+include = ["pydactyl*"]
+
+[tool.setuptools_scm]

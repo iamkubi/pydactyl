@@ -11,8 +11,8 @@
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 #
 import os
-import re
 import sys
+from importlib.metadata import PackageNotFoundError, version as get_version
 
 sys.path.insert(0, os.path.abspath('..'))
 
@@ -24,10 +24,10 @@ copyright = '2021, Ryan Kubiak'
 author = 'Ryan Kubiak'
 
 # The full version, including alpha/beta/rc tags
-with open("../pydactyl/constants.py") as fh:
-    VERSION = re.search('__version__ = \'([^\']+)\'', fh.read()).group(1)
-
-release = VERSION
+try:
+    release = get_version('py-dactyl')
+except PackageNotFoundError:
+    release = '0.0.0.dev0'
 
 # -- General configuration ---------------------------------------------------
 
