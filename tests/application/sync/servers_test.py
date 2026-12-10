@@ -103,13 +103,15 @@ class ServersTests(TestCase):
 
     @mock.patch('pydactyl.api.base.PterodactylAPI._api_request')
     def test_list_server_databases(self, mock_api):
+        mock_api.return_value = {'object': 'list', 'data': []}
         expected = {
             'endpoint': 'application/servers/99/databases',
             'includes': None,
             'params': None,
         }
-        self.client.servers.list_server_databases(server_id=99)
+        response = self.client.servers.list_server_databases(server_id=99)
         mock_api.assert_called_with(**expected)
+        self.assertEqual(response, {'object': 'list', 'data': []})
 
     @mock.patch('pydactyl.api.base.PterodactylAPI._api_request')
     def test_get_server_database_info(self, mock_api):

@@ -33,3 +33,14 @@ Source = "https://github.com/iamkubi/pydactyl"
 include = ["pydactyl*"]
 
 [tool.setuptools_scm]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: live integration tests against a Pterodactyl Panel instance",
+    "requires_panel: require a target Pterodactyl Panel version specifier (e.g. '<2.0', '>=2.0')",
+    "requires_pydactyl: require a pydactyl version specifier (e.g. '>=2.2')",
+    "requires_wings: require a live Wings daemon connected to the Panel",
+    "requires_app_key: require an Application API key (ptla_...)",
+    "requires_client_key: require a Client/Account API key (ptlc_...)",
+    "requires_docker: only run against an ephemeral Docker-managed Panel",
+]

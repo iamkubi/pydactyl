@@ -1,0 +1,81 @@
+name: integration-tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      panel_versions:
+        description: "Comma-separated Pterodactyl Panel versions (e.g. '1.15', '2.0', '1.15,2.0', '2.0.0-beta.4')"
+        required: false
+        default: "1.15,2.0"
+      pydactyl_version:
+        description: "Optional pydactyl version override for compatibility matrix evaluation (blank = auto-detect)"
+        required: false
+        default: ""
+      strict_compat:
+        description: "Fail if a (pydactyl_version, panel_version) pair is outside COMPATIBILITY_MATRIX"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resolve-matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.split.outputs.versions }}
+    steps:
+      - id: split
+        env:
+          PANEL_VERSIONS: ${{ inputs.panel_versions || '1.15,2.0' }}
+        run: |
+          python3 -c '
+          import json, os
+          vals = [v.strip() for v in os.environ["PANEL_VERSIONS"].split(",") if v.strip()]
+          print("versions=" + json.dumps(vals))
+          ' >> "$GITHUB_OUTPUT"
+
+  integration:
+    needs: resolve-matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        panel_version: ${{ fromJson(needs.resolve-matrix.outputs.versions) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f dev-requirements.txt ]; then pip install -r dev-requirements.txt; fi
+          pip install -e .
+      - name: Run integration tests against Panel ${{ matrix.panel_version }}
+        env:
+          PANEL_VERSION: ${{ matrix.panel_version }}
+          PYDACTYL_VERSION: ${{ inputs.pydactyl_version }}
+          STRICT_COMPAT: ${{ inputs.strict_compat }}
+        run: |
+          args=(tests/integration -v --docker-panel --panel-version "$PANEL_VERSION")
+          if [ -n "$PYDACTYL_VERSION" ]; then
+            args+=(--pydactyl-version "$PYDACTYL_VERSION")
+          fi
+          if [ "$STRICT_COMPAT" = "true" ]; then
+            args+=(--strict-compat)
+          fi
+          pytest "${args[@]}"
