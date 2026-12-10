@@ -1,6 +1,10 @@
 name: integration-tests
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
   workflow_dispatch:
     inputs:
       panel_versions:
@@ -16,6 +20,13 @@ on:
         type: boolean
         required: false
         default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   resolve-matrix:
@@ -36,6 +47,7 @@ jobs:
   integration:
     needs: resolve-matrix
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -51,8 +63,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
           if [ -f dev-requirements.txt ]; then pip install -r dev-requirements.txt; fi
+          pip install -e .
       - name: Run integration tests against Panel ${{ matrix.panel_version }}
         env:
           PANEL_VERSION: ${{ matrix.panel_version }}
