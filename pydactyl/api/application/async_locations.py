@@ -38,7 +38,7 @@ class AsyncLocations(AsyncPterodactylAPI):
             shortcode(str): Short identifier between 1 and 60 characters, e.g. us.nyc.lvl3
             description(str): A long description of the location.  Max 255 characters.
         """
-        data = {'shortcode': shortcode, 'description': description}
+        data = {'short': shortcode, 'long': description}
         response = await self._api_request(endpoint='application/locations',
                                            mode='POST', data=data)
         return response
@@ -57,9 +57,9 @@ class AsyncLocations(AsyncPterodactylAPI):
 
         data = {}
         if shortcode:
-            data['shortcode'] = shortcode
+            data['short'] = shortcode
         if description:
-            data['description'] = description
+            data['long'] = description
 
         response = await self._api_request(
             endpoint='application/locations/{}'.format(location_id),

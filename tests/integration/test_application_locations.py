@@ -80,18 +80,8 @@ def test_locations_read_async(make_async_app_client):
 
 
 @pytest.mark.requires_app_key
-@pytest.mark.xfail(
-    strict=True,
-    reason='Known pydactyl bug: Locations.create_location/edit_location send '
-           'shortcode/description instead of short/long required by Pterodactyl API.',
-)
 def test_locations_crud_sync(app_client, cleanup):
-    """Create, read, update, and delete a Location using the sync client.
-
-    Note: Pterodactyl's API expects JSON keys ``short`` and ``long``; if
-    pydactyl sends ``shortcode``/``description``, this test intentionally
-    catches the 422 ValidationException against a real Panel.
-    """
+    """Create, read, update, and delete a Location using the sync client."""
     shortcode = unique_name('loc')
     description = f'Integration test location {shortcode}'
 
@@ -135,11 +125,6 @@ def test_locations_crud_sync(app_client, cleanup):
 
 
 @pytest.mark.requires_app_key
-@pytest.mark.xfail(
-    strict=True,
-    reason='Known pydactyl bug: AsyncLocations.create_location/edit_location send '
-           'shortcode/description instead of short/long required by Pterodactyl API.',
-)
 def test_locations_crud_async(make_async_app_client, app_client, cleanup):
     """Create, read, update, and delete a Location using AsyncPterodactylClient."""
     shortcode = unique_name('aloc')

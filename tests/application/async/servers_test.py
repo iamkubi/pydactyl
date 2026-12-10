@@ -155,5 +155,25 @@ class AsyncServersTests(unittest.TestCase):
 
         asyncio.run(run_test())
 
+    def test_list_server_databases(self):
+        async def run_test():
+            with mock.patch('aiohttp.ClientSession.get') as mock_get:
+                mock_response = mock.Mock()
+                mock_response.json = mock.AsyncMock(return_value={
+                    'object': 'list',
+                    'data': [],
+                })
+                mock_response.status = 200
+                mock_get.return_value.__aenter__.return_value = mock_response
+
+                async with self.api as client:
+                    response = await client.servers.list_server_databases(1)
+
+                args, _ = mock_get.call_args
+                self.assertIn('application/servers/1/databases', args[0])
+                self.assertEqual(response, {'object': 'list', 'data': []})
+
+        asyncio.run(run_test())
+
 if __name__ == '__main__':
     unittest.main()

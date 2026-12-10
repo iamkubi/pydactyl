@@ -120,7 +120,7 @@ class Servers(base.PterodactylAPI):
         endpoint = 'application/servers/{}/databases'.format(server_id)
         response = self._api_request(endpoint=endpoint, includes=includes,
                                      params=params)
-        return PaginatedResponse(self, endpoint, response)
+        return response
 
     def get_server_database_info(self, server_id, database_id, detail=False,
                                  includes=None, params=None):

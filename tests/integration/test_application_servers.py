@@ -172,28 +172,20 @@ def test_application_servers_read_async(make_async_app_client, seed_server):
 
 
 @pytest.mark.requires_app_key
-@pytest.mark.xfail(
-    strict=True,
-    reason='Known pydactyl bug: Servers.list_server_databases wraps response in '
-           'PaginatedResponse, but Pterodactyl omits the meta pagination key.',
-)
 def test_application_server_databases_sync(app_client, seed_server):
-    """Verify Application list_server_databases (sync)."""
+    """Verify Application list_server_databases returns an unpaginated list (sync)."""
     server_id = seed_server.get('server_id')
     if not server_id:
         pytest.skip('Application server tests require numeric server_id.')
     dbs = app_client.servers.list_server_databases(server_id)
-    assert_paginated_response(dbs)
+    assert isinstance(dbs, dict)
+    assert dbs.get('object') == 'list'
+    assert isinstance(dbs.get('data'), list)
 
 
 @pytest.mark.requires_app_key
-@pytest.mark.xfail(
-    strict=True,
-    reason='Known pydactyl bug: AsyncServers.list_server_databases wraps response in '
-           'PaginatedResponse, but Pterodactyl omits the meta pagination key.',
-)
 def test_application_server_databases_async(make_async_app_client, seed_server):
-    """Verify Application list_server_databases (async)."""
+    """Verify Application list_server_databases returns an unpaginated list (async)."""
     server_id = seed_server.get('server_id')
     if not server_id:
         pytest.skip('Application server tests require numeric server_id.')
@@ -201,7 +193,9 @@ def test_application_server_databases_async(make_async_app_client, seed_server):
     async def _run():
         async with make_async_app_client() as api:
             dbs = await api.servers.list_server_databases(server_id)
-            await assert_async_paginated_response(dbs)
+            assert isinstance(dbs, dict)
+            assert dbs.get('object') == 'list'
+            assert isinstance(dbs.get('data'), list)
 
     run_async(_run())
 
