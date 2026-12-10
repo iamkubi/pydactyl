@@ -1,0 +1,70 @@
+# Official Pterodactyl Panel v2.x (e.g. v2.0.0) integration test stack.
+# Security:
+#   - Panel HTTP port is bound strictly to 127.0.0.1 (never 0.0.0.0).
+#   - Database and Redis are internal to the compose network with no host ports.
+#   - All secrets are injected ephemerally at runtime via environment variables.
+
+services:
+  database:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: "panel"
+      MARIADB_USER: "pterodactyl"
+      MARIADB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD must be set}"
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  cache:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  panel:
+    image: "${PANEL_IMAGE:?PANEL_IMAGE must be set}"
+    ports:
+      - "127.0.0.1:${PANEL_PORT:?PANEL_PORT must be set}:80"
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      APP_URL: "http://127.0.0.1:${PANEL_PORT}"
+      APP_TIMEZONE: "UTC"
+      APP_SERVICE_AUTHOR: "itest@example.invalid"
+      APP_ENV: "production"
+      APP_DEBUG: "false"
+      APP_ENVIRONMENT_ONLY: "true"
+      APP_KEY: "${APP_KEY:?APP_KEY must be set}"
+      HASHIDS_SALT: "${HASHIDS_SALT:?HASHIDS_SALT must be set}"
+      DB_HOST: "database"
+      DB_PORT: "3306"
+      DB_DATABASE: "panel"
+      DB_USERNAME: "pterodactyl"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      CACHE_STORE: "redis"
+      SESSION_DRIVER: "redis"
+      SESSION_CONNECTION: "sessions"
+      QUEUE_CONNECTION: "redis"
+      REDIS_HOST: "cache"
+      REDIS_QUEUE_RETRY_AFTER: "90"
+      MAIL_MAILER: "log"
+      MAIL_FROM_ADDRESS: "itest@example.invalid"
+      MAIL_HOST: "127.0.0.1"
+      MAIL_PORT: "1025"
+      MAIL_USERNAME: ""
+      MAIL_PASSWORD: ""
+      MAIL_ENCRYPTION: ""
+      QUEUE_WORKER_ENABLED: "false"
+      SCHEDULER_ENABLED: "false"
+      PTERODACTYL_CLIENT_ALLOCATIONS_ENABLED: "true"
+      PTERODACTYL_CLIENT_ALLOCATIONS_RANGE_START: "25565"
+      PTERODACTYL_CLIENT_ALLOCATIONS_RANGE_END: "25600"
